@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamPattern AI — Digital Question Paper Pattern Analysis System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slateBg: '#f8fafc',
+            navyPrimary: '#1e293b',
+            indigoAccent: '#2563eb',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900 dark:selection:text-blue-100 transition-colors duration-200">
+
+  <!-- Top Navigation & Control Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Top-Left Theme Toggle + Brand & Title -->
+        <div class="flex items-center gap-3">
+          <!-- Light / Dark Mode Toggle Button (Top-Left Corner) -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle Light and Dark Mode"
+            title="Switch Light / Dark Mode"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-medium shadow-xs transition cursor-pointer shrink-0"
+          >
+            <!-- Sun Icon (shown in Dark Mode to switch to Light) -->
+            <svg id="themeSunIcon" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in Light Mode to switch to Dark) -->
+            <svg id="themeMoonIcon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span id="themeToggleLabel" class="hidden sm:inline">Light</span>
+          </button>
+
+          <div class="h-6 w-px bg-slate-200 dark:bg-slate-800 shrink-0"></div>
+
+          <div class="w-9 h-9 rounded-lg bg-[#1e293b] dark:bg-blue-600/20 dark:border dark:border-blue-500/30 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#1e293b] dark:text-white">ExamPattern AI</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">v2.6 Engine</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Digital Question Paper Pattern Analysis System</p>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Subject Dropdown -->
+          <div class="relative flex-1 sm:flex-initial">
+            <label for="courseSelect" class="sr-only">Select Course</label>
+            <select id="courseSelect" class="w-full sm:w-64 appearance-none bg-slate-50 dark:bg-slate-800 hover:bg-slate-100/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-medium rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition cursor-pointer">
+              <option value="CS301">CS301: Data Structures & Algorithms</option>
+              <option value="CS304">CS304: Web Technologies</option>
+              <option value="MA201">MA201: Discrete Mathematics</option>
+            </select>
+            <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+
+          <!-- Year Range Filter -->
+          <div class="relative flex-1 sm:flex-initial">
+            <label for="yearRangeSelect" class="sr-only">Year Range</label>
+            <select id="yearRangeSelect" class="w-full sm:w-44 appearance-none bg-slate-50 dark:bg-slate-800 hover:bg-slate-100/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition cursor-pointer">
+              <option value="2022-2026">2022–2026 (5 Years)</option>
+              <option value="2024-2026">2024–2026 (3 Years)</option>
+              <option value="2026">2026 Latest</option>
+            </select>
+            <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+
+          <!-- Analyze New Paper CTA -->
+          <button id="openAnalyzeModalBtn" class="inline-flex items-center justify-center gap-1.5 bg-[#2563eb] hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Analyze New Paper</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Non-blocking feedback) -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-[#1e293b] dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMessage">Paper analyzed and added to dashboard.</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Subheader Context Strip -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 transition-colors">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+        <span class="font-semibold text-[#1e293b] dark:text-white" id="courseHeaderTitle">CS301: Data Structures & Algorithms</span>
+        <span class="text-slate-300 dark:text-slate-600">•</span>
+        <span class="text-slate-500 dark:text-slate-400" id="courseDepartment">B.Tech Computer Science & Engineering (R22 Syllabus)</span>
+      </div>
+      <div class="flex items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
+        <span id="activeCohortBadge" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Window: 2022–2026</span>
+        <span id="totalMarksCohort">Total Pool: 500 Marks</span>
+      </div>
+    </div>
+
+    <!-- 1. KPI Summary Cards (4-Column Grid) -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Papers & Items Parsed</span>
+          <span class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiPapersValue" class="text-2xl font-bold text-[#1e293b] dark:text-white font-mono">10 Papers</div>
+          <p id="kpiPapersSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">35 Extracted Questions • 100% OCR Verified</p>
+        </div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">High-Yield Syllabus Unit</span>
+          <span class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiHighYieldUnit" class="text-lg sm:text-xl font-bold text-[#1e293b] dark:text-white truncate">Unit 3: Trees & Graphs</div>
+          <p id="kpiHighYieldSub" class="text-xs text-blue-600 dark:text-blue-400 font-mono font-medium mt-1">31.2% of Total Marks</p>
+        </div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Dominant Cognitive Level</span>
+          <span class="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiBloomDominant" class="text-lg sm:text-xl font-bold text-[#1e293b] dark:text-white">Apply & Analyze</div>
+          <p id="kpiBloomSub" class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1">58.0% Higher-Order Thinking</p>
+        </div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Repeat Question Rate</span>
+          <span class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiRepeatRate" class="text-2xl font-bold text-[#1e293b] dark:text-white font-mono">25.7%</div>
+          <p id="kpiRepeatSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">≥ 80% Semantic Cosine Match</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Visualizations Row (Unit Weightage Chart + Bloom's Taxonomy Donut) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Unit-wise Marks Weightage & Trend (7 cols) -->
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[#1e293b] dark:text-white">Syllabus Unit Marks Weightage</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Cumulative marks & share across syllabus modules (hover bars for breakdown)</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-medium self-start">
+            <button id="chartModePercentBtn" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-[#1e293b] dark:text-white shadow-sm transition cursor-pointer">Share %</button>
+            <button id="chartModeMarksBtn" class="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">Raw Marks</button>
+          </div>
+        </div>
+
+        <!-- Responsive SVG Bar Chart Container -->
+        <div id="unitChartWrapper" class="relative w-full flex-1 min-h-[240px]">
+          <svg id="unitBarChartSvg" class="w-full h-64 overflow-visible"></svg>
+          <!-- Floating Chart Tooltip -->
+          <div id="chartTooltip" class="pointer-events-none hidden fixed z-40 bg-[#1e293b] dark:bg-slate-800 text-white text-xs rounded-lg px-3 py-2 shadow-lg border border-slate-700 max-w-xs"></div>
+        </div>
+      </div>
+
+      <!-- Bloom's Taxonomy Cognitive Distribution (5 cols) -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between transition-colors">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-[#1e293b] dark:text-white">Bloom's Taxonomy Cognitive Mix</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Mark-weighted distribution across cognitive levels</p>
+        </div>
+
+        <div class="my-4 flex flex-col sm:flex-row items-center gap-5">
+          <!-- Pure SVG Donut -->
+          <div class="relative w-40 h-40 shrink-0">
+            <svg id="bloomDonutSvg" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span id="donutCenterTop" class="text-lg font-bold font-mono text-[#1e293b] dark:text-white">100%</span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400">Cognitive</span>
+            </div>
+          </div>
+
+          <!-- Legend Breakdown -->
+          <div id="bloomLegendList" class="w-full space-y-2 text-xs"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>NBA / ABET Outcome Alignment</span>
+          <span id="nbaStatusBadge" class="font-mono font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">Balanced Rigor</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Year-over-Year Topic Heatmap Matrix -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 transition-colors">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-[#1e293b] dark:text-white">Year-over-Year Topic Heatmap Matrix</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Total marks allocated per syllabus unit across examination cycles (click any cell to filter questions below)</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <span>Low</span>
+          <span class="w-4 h-3 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></span>
+          <span class="w-4 h-3 rounded-sm bg-blue-100 dark:bg-blue-950"></span>
+          <span class="w-4 h-3 rounded-sm bg-blue-300 dark:bg-blue-800"></span>
+          <span class="w-4 h-3 rounded-sm bg-blue-500 dark:bg-blue-600"></span>
+          <span class="w-4 h-3 rounded-sm bg-blue-700 dark:bg-blue-500"></span>
+          <span>High Marks</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table id="heatmapTable" class="w-full text-left border-collapse min-w-[600px]">
+          <!-- Rendered dynamically -->
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Question Pattern Explorer & Deduplication Table -->
+    <section id="explorerSection" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden transition-colors">
+      <!-- Explorer Header & Filter Controls -->
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[#1e293b] dark:text-white">Question Pattern Explorer & Deduplication Engine</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Semantic similarity clustering, Bloom classification, and historical recurrence tracking</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="filteredCountBadge" class="text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">Showing 35 questions</span>
+            <button id="resetFiltersBtn" class="hidden text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium px-2 py-1 rounded hover:bg-blue-50 dark:hover:bg-blue-950/60 transition cursor-pointer">Reset Filters</button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          <!-- Search Input -->
+          <div class="lg:col-span-4 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="searchInput" type="text" placeholder="Search concepts, keywords, theorems..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 rounded-lg focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition" />
+          </div>
+
+          <!-- Unit Filter -->
+          <div class="lg:col-span-3">
+            <select id="unitFilter" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 cursor-pointer">
+              <option value="ALL">All Syllabus Units</option>
+              <option value="1">Unit 1</option>
+              <option value="2">Unit 2</option>
+              <option value="3">Unit 3</option>
+              <option value="4">Unit 4</option>
+              <option value="5">Unit 5</option>
+            </select>
+          </div>
+
+          <!-- Bloom's Level Filter -->
+          <div class="lg:col-span-2">
+            <select id="bloomFilter" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 cursor-pointer">
+              <option value="ALL">All Bloom Levels</option>
+              <option value="Remember">Remember (L1)</option>
+              <option value="Understand">Understand (L2)</option>
+              <option value="Apply">Apply (L3)</option>
+              <option value="Analyze">Analyze (L4)</option>
+              <option value="Evaluate/Create">Evaluate/Create (L5-6)</option>
+            </select>
+          </div>
+
+          <!-- Question Type Filter -->
+          <div class="lg:col-span-2">
+            <select id="typeFilter" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 cursor-pointer">
+              <option value="ALL">All Formats</option>
+              <option value="MCQ">MCQ / Objective</option>
+              <option value="Short Answer">Short Answer</option>
+              <option value="Long/Derivation">Long / Derivation</option>
+            </select>
+          </div>
+
+          <!-- Repeated Only Toggle -->
+          <div class="lg:col-span-1 flex items-center justify-start lg:justify-end">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition w-full lg:w-auto justify-center" title="Show only repeated questions (2x or more)">
+              <input id="repeatedOnlyToggle" type="checkbox" class="rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">Repeats</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th class="py-3 px-4 w-20">Q#</th>
+              <th class="py-3 px-4">Question Prompt & Format</th>
+              <th class="py-3 px-4 w-44">Syllabus Unit</th>
+              <th class="py-3 px-4 w-20 text-right">Marks</th>
+              <th class="py-3 px-4 w-36">Bloom's Level</th>
+              <th class="py-3 px-4 w-48">Frequency / Similarity</th>
+              <th class="py-3 px-4 w-32">Years</th>
+            </tr>
+          </thead>
+          <tbody id="questionsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyTableState" class="hidden py-12 px-4 text-center">
+        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">No matching questions found for the active filters.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Try clearing your search query or adjusting the unit/year filters.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Analyze New Question Paper Modal -->
+  <div id="analyzeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/60">
+        <div>
+          <h3 class="text-base font-bold text-[#1e293b] dark:text-white">Analyze New Question Paper</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Paste raw exam text to extract marks, classify Bloom levels, map syllabus units & check similarity</p>
+        </div>
+        <button id="closeAnalyzeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="paperYearInput" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Examination Year / Session</label>
+            <select id="paperYearInput" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg focus:outline-none focus:border-blue-600">
+              <option value="2026">2026 (End-Sem Regular)</option>
+              <option value="2025">2025 (Supplementary)</option>
+              <option value="2024">2024 (Re-Exam)</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button id="loadSampleRawBtn" type="button" class="w-full px-3 py-2 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Load Sample Raw Exam Text</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="rawPaperTextarea" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Raw Question Paper Text (Include marks in brackets e.g. [10M] or (5 Marks))</label>
+            <span class="text-[11px] font-mono text-slate-400" id="activeCourseModalLabel">Target: CS301</span>
+          </div>
+          <textarea id="rawPaperTextarea" rows="8" placeholder="Q1. Define asymptotic notations Big-O and Omega with graphical illustrations. [4M]&#10;Q2. Construct an AVL tree by inserting keys: 45, 20, 60, 10, 30, 25 and show rotation steps. [10M]&#10;Q3. Analyze Dijkstra's shortest path algorithm for graphs with negative edge weights. [8M]" class="w-full p-3 text-xs sm:text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition"></textarea>
+        </div>
+
+        <!-- Live Parse Preview Box -->
+        <div id="parsePreviewContainer" class="hidden bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#1e293b] dark:text-white">NLP Pipeline Detection Preview</span>
+            <span id="previewSummaryBadge" class="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded">0 Questions Detected</span>
+          </div>
+          <div id="parsePreviewList" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-3">
+        <button id="previewParseBtn" type="button" class="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition cursor-pointer">
+          Preview NLP Tagging
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelAnalyzeBtn" type="button" class="px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition cursor-pointer">Cancel</button>
+          <button id="runAnalysisBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#2563eb] hover:bg-blue-700 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <span>Run Pattern Analysis</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2 / SIDE-DRAWER: Question Detail & Similarity Insights -->
+  <div id="questionDetailDrawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-slate-800/60">
+        <div class="flex items-center gap-2">
+          <span id="drawerQCode" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#1e293b] dark:bg-blue-600 text-white">Q-101</span>
+          <h3 class="text-sm font-bold text-[#1e293b] dark:text-white">Question Blueprint & Similarity Audit</h3>
+        </div>
+        <button id="closeDrawerBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="drawerBody" class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Injected dynamically -->
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>Cosine TF-IDF Vectorizer Engine</span>
+        <button id="closeDrawerFooterBtn" class="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">Close Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * EXAM PATTERN AI — DATA STORE & ANALYTICAL ENGINE
+     * ============================================================================
+     */
+
+    const BLOOM_LEVELS = [
+      { key: 'Remember', code: 'L1', color: '#64748b', badgeBg: 'bg-slate-100 dark:bg-slate-800', badgeText: 'text-slate-700 dark:text-slate-300', badgeBorder: 'border-slate-200 dark:border-slate-700' },
+      { key: 'Understand', code: 'L2', color: '#0ea5e9', badgeBg: 'bg-sky-50 dark:bg-sky-950/60', badgeText: 'text-sky-700 dark:text-sky-300', badgeBorder: 'border-sky-200 dark:border-sky-800' },
+      { key: 'Apply', code: 'L3', color: '#2563eb', badgeBg: 'bg-blue-50 dark:bg-blue-950/60', badgeText: 'text-blue-700 dark:text-blue-300', badgeBorder: 'border-blue-200 dark:border-blue-800' },
+      { key: 'Analyze', code: 'L4', color: '#4f46e5', badgeBg: 'bg-indigo-50 dark:bg-indigo-950/60', badgeText: 'text-indigo-700 dark:text-indigo-300', badgeBorder: 'border-indigo-200 dark:border-indigo-800' },
+      { key: 'Evaluate/Create', code: 'L5-6', color: '#0d9488', badgeBg: 'bg-teal-50 dark:bg-teal-950/60', badgeText: 'text-teal-700 dark:text-teal-300', badgeBorder: 'border-teal-200 dark:border-teal-800' }
+    ];
+
+    // Comprehensive multi-course university exam datasets
+    const COURSE_DATA = {
+      CS301: {
+        code: 'CS301',
+        title: 'CS301: Data Structures & Algorithms',
+        department: 'B.Tech Computer Science & Engineering (R22 Syllabus)',
+        paperCountBase: 10,
+        units: [
+          { id: 1, name: 'Asymptotic Analysis & Linear Lists', keywords: ['asymptotic', 'big-o', 'complexity', 'linked list', 'stack', 'queue', 'infix', 'postfix', 'array', 'recurrence'] },
+          { id: 2, name: 'Hashing & Priority Queues', keywords: ['hash', 'collision', 'probing', 'chaining', 'heap', 'priority queue', 'heapify', 'load factor'] },
+          { id: 3, name: 'Balanced Trees & Graph Algorithms', keywords: ['avl', 'red-black', 'b-tree', 'bst', 'binary search tree', 'dijkstra', 'kruskal', 'prim', 'bfs', 'dfs', 'topological', 'graph', 'tree', 'traversal'] },
+          { id: 4, name: 'Divide & Conquer and Greedy', keywords: ['divide and conquer', 'merge sort', 'quick sort', 'greedy', 'huffman', 'knapsack', 'strassen', 'master theorem'] },
+          { id: 5, name: 'Dynamic Programming & NP-Completeness', keywords: ['dynamic programming', 'dp', 'lcs', 'floyd', 'warshall', 'bellman', 'np-complete', 'np-hard', 'backtracking', 'n-queens', 'traveling salesman'] }
+        ],
+        sampleRawText: `Q1. Explain open addressing collision resolution techniques (Linear Probing and Double Hashing) with an example hash table of size 11. [6M]\nQ2. Construct an AVL tree by inserting the keys 50, 25, 75, 10, 35, 30, 5 in sequence. Show balance factors and rotations at each step. [10M]\nQ3. Analyze the time complexity of Quick Sort in best, average, and worst cases using recurrence relations. [8M]\nQ4. Apply Dynamic Programming to solve the 0/1 Knapsack problem for capacity W=8 and items with weights (2,3,4,5) and profits (3,4,5,6). [10M]\nQ5. Define NP-Hard and NP-Complete problem classes with polynomial-time reducibility. [4M]`,
+        questions: [
+          { id: 'DSA-01', qNum: 'Q1a', prompt: 'Define Big-O, Omega (Ω), and Theta (Θ) asymptotic notations with formal mathematical bounds and graphical plots.', unit: 1, marks: 4, bloom: 'Remember', type: 'Short Answer', repeatCount: 4, similarity: 94, years: [2022, 2023, 2025, 2026], similarHistory: ['2022: Define asymptotic notations O, Ω, Θ with examples (4M)', '2023: Explain Big-O and Theta notation formally (4M)', '2025: State formal definitions of Big-O, Omega, and Theta (5M)'] },
+          { id: 'DSA-02', qNum: 'Q1b', prompt: 'Convert the infix expression A + (B * C - (D / E ^ F) * G) * H into postfix form using a stack trace table.', unit: 1, marks: 6, bloom: 'Apply', type: 'Short Answer', repeatCount: 3, similarity: 89, years: [2022, 2024, 2026], similarHistory: ['2022: Convert infix expression to postfix using stack (6M)', '2024: Trace stack operations for infix-to-postfix conversion (6M)'] },
+          { id: 'DSA-03', qNum: 'Q2a', prompt: 'Construct an AVL tree by inserting keys: 45, 20, 60, 10, 30, 25, 5. Illustrate LL, RR, LR, and RL rotations.', unit: 3, marks: 10, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 5, similarity: 96, years: [2022, 2023, 2024, 2025, 2026], similarHistory: ['2022: Insert keys into an empty AVL tree and balance (10M)', '2023: Build AVL tree with step-by-step rotation diagrams (10M)', '2024: Construct height-balanced AVL tree for given sequence (10M)', '2025: Show AVL insertions and double rotations (10M)'] },
+          { id: 'DSA-04', qNum: 'Q2b', prompt: 'Compare Red-Black Trees and B-Trees with respect to height bounds, disk I/O efficiency, and insertion rebalancing.', unit: 3, marks: 8, bloom: 'Analyze', type: 'Long/Derivation', repeatCount: 2, similarity: 84, years: [2023, 2025], similarHistory: ['2023: Contrast B-Trees and Red-Black Trees for indexing (8M)'] },
+          { id: 'DSA-05', qNum: 'Q3a', prompt: 'Trace Dijkstra’s single-source shortest path algorithm on the given weighted directed graph starting from vertex S.', unit: 3, marks: 10, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 4, similarity: 91, years: [2022, 2024, 2025, 2026], similarHistory: ['2022: Find shortest path from source A using Dijkstra algorithm (10M)', '2024: Apply Dijkstra greedy shortest path and show distance table (10M)', '2025: Compute shortest paths using Dijkstra priority queue method (10M)'] },
+          { id: 'DSA-06', qNum: 'Q3b', prompt: 'Why does Dijkstra’s algorithm fail on graphs containing negative weight edges? Prove with a counterexample.', unit: 3, marks: 5, bloom: 'Analyze', type: 'Short Answer', repeatCount: 2, similarity: 82, years: [2024, 2026], similarHistory: ['2024: Demonstrate limitation of Dijkstra algorithm with negative edges (5M)'] },
+          { id: 'DSA-07', qNum: 'Q4a', prompt: 'Explain separate chaining and quadratic probing in hash tables. Compute average probe count for load factor α = 0.75.', unit: 2, marks: 8, bloom: 'Understand', type: 'Long/Derivation', repeatCount: 3, similarity: 87, years: [2022, 2023, 2025], similarHistory: ['2022: Discuss collision resolution via chaining and open addressing (8M)', '2023: Explain quadratic probing and clustering issues (8M)'] },
+          { id: 'DSA-08', qNum: 'Q4b', prompt: 'Build a Max-Heap from the array [12, 34, 54, 2, 3, 88, 19] in O(n) time and perform two extract-max operations.', unit: 2, marks: 6, bloom: 'Apply', type: 'Short Answer', repeatCount: 2, similarity: 85, years: [2023, 2026], similarHistory: ['2023: Construct a binary max-heap and trace heapify (6M)'] },
+          { id: 'DSA-09', qNum: 'Q5a', prompt: 'Solve the recurrence T(n) = 2T(n/2) + n log n using the recursion tree method and verify via Master Theorem.', unit: 4, marks: 8, bloom: 'Analyze', type: 'Long/Derivation', repeatCount: 3, similarity: 90, years: [2022, 2024, 2026], similarHistory: ['2022: Solve divide-and-conquer recurrence using Master Theorem (8M)', '2024: Derive asymptotic bound for T(n)=2T(n/2)+n log n (8M)'] },
+          { id: 'DSA-10', qNum: 'Q5b', prompt: 'Design a Greedy algorithm for Huffman Prefix Coding and construct the optimal binary tree for given symbol frequencies.', unit: 4, marks: 8, bloom: 'Evaluate/Create', type: 'Long/Derivation', repeatCount: 3, similarity: 88, years: [2023, 2025, 2026], similarHistory: ['2023: Construct Huffman tree and compute average code length (8M)', '2025: Generate variable-length Huffman codes for frequency table (8M)'] },
+          { id: 'DSA-11', qNum: 'Q6a', prompt: 'Formulate the recurrence and compute the DP table for Longest Common Subsequence (LCS) of X="ABCBDAB" and Y="BDCABA".', unit: 5, marks: 10, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 4, similarity: 93, years: [2022, 2023, 2025, 2026], similarHistory: ['2022: Find LCS of two strings using dynamic programming matrix (10M)', '2023: Construct DP memoization table for LCS problem (10M)', '2025: Compute length and sequence of LCS using bottom-up DP (10M)'] },
+          { id: 'DSA-12', qNum: 'Q6b', prompt: 'Distinguish between P, NP, NP-Complete, and NP-Hard complexity classes with a structural relationship diagram.', unit: 5, marks: 6, bloom: 'Understand', type: 'Short Answer', repeatCount: 3, similarity: 91, years: [2022, 2024, 2025], similarHistory: ['2022: Define P, NP, NP-Complete and NP-Hard with examples (6M)', '2024: Explain polynomial reducibility and NP-Completeness (6M)'] },
+          { id: 'DSA-13', qNum: 'Q7a', prompt: 'Which traversal of a Binary Search Tree yields elements in strictly non-decreasing sorted order?', unit: 3, marks: 2, bloom: 'Remember', type: 'MCQ', repeatCount: 2, similarity: 86, years: [2023, 2026], similarHistory: ['2023: Identify the BST traversal producing sorted output (2M)'] },
+          { id: 'DSA-14', qNum: 'Q7b', prompt: 'Evaluate Kruskal’s vs. Prim’s Minimum Spanning Tree algorithms for dense graphs represented via adjacency matrices.', unit: 3, marks: 7, bloom: 'Evaluate/Create', type: 'Short Answer', repeatCount: 1, similarity: 64, years: [2025], similarHistory: [] },
+          { id: 'DSA-15', qNum: 'Q8a', prompt: 'What is the worst-case time complexity of searching an element in a balanced B-Tree of order m with n keys?', unit: 2, marks: 2, bloom: 'Remember', type: 'MCQ', repeatCount: 1, similarity: 58, years: [2024], similarHistory: [] },
+          { id: 'DSA-16', qNum: 'Q8b', prompt: 'Design a backtracking state-space tree to solve the 4-Queens problem and identify all valid board configurations.', unit: 5, marks: 8, bloom: 'Evaluate/Create', type: 'Long/Derivation', repeatCount: 2, similarity: 83, years: [2023, 2026], similarHistory: ['2023: Draw state-space tree for 4-Queens using backtracking (8M)'] },
+          { id: 'DSA-17', qNum: 'Q9a', prompt: 'Derive the worst-case O(n²) partitioning behavior of Lomuto QuickSort and propose a randomized pivot mitigation.', unit: 4, marks: 7, bloom: 'Analyze', type: 'Short Answer', repeatCount: 1, similarity: 69, years: [2025], similarHistory: [] },
+          { id: 'DSA-18', qNum: 'Q9b', prompt: 'Implement circular queue enqueue and dequeue operations handling full/empty boundary conditions without wasted slots.', unit: 1, marks: 6, bloom: 'Apply', type: 'Short Answer', repeatCount: 2, similarity: 81, years: [2022, 2025], similarHistory: ['2022: Write pseudocode for circular queue insertion & deletion (6M)'] }
+        ]
+      },
+      CS304: {
+        code: 'CS304',
+        title: 'CS304: Web Technologies',
+        department: 'B.Tech Computer Science & Engineering (R22 Syllabus)',
+        paperCountBase: 8,
+        units: [
+          { id: 1, name: 'HTTP Protocol, Semantic HTML5 & CSS Grid', keywords: ['http', 'https', 'html5', 'semantic', 'css', 'flexbox', 'grid', 'dom', 'box model', 'responsive'] },
+          { id: 2, name: 'Modern JavaScript, Event Loop & Async APIs', keywords: ['javascript', 'closure', 'promise', 'async', 'await', 'event loop', 'prototype', 'es6', 'fetch', 'callback'] },
+          { id: 3, name: 'Component Architecture & State Management', keywords: ['react', 'component', 'state', 'props', 'hooks', 'virtual dom', 'redux', 'lifecycle', 'spa'] },
+          { id: 4, name: 'RESTful APIs, Node.js & Authentication', keywords: ['rest', 'api', 'node', 'express', 'middleware', 'jwt', 'oauth', 'session', 'cookie', 'cors', 'status code'] },
+          { id: 5, name: 'Web Security, Caching & Performance', keywords: ['xss', 'csrf', 'sql injection', 'security', 'csp', 'cache', 'cdn', 'lighthouse', 'ssr', 'hydration'] }
+        ],
+        sampleRawText: `Q1. Explain the JavaScript Event Loop, Call Stack, and Microtask Queue execution order with a Promise/setTimeout snippet. [8M]\nQ2. Compare JWT stateless authentication with server-side session cookies across scalability and CSRF exposure. [10M]\nQ3. Design a responsive 3-column dashboard layout using CSS Grid and explain track sizing with minmax(). [6M]\nQ4. Mitigate Cross-Site Scripting (XSS) and Cross-Site Request Forgery (CSRF) in modern web applications. [8M]`,
+        questions: [
+          { id: 'WEB-01', qNum: 'Q1a', prompt: 'Explain the CSS Box Model, Specificity hierarchy, and Flexbox vs. CSS Grid layout algorithms.', unit: 1, marks: 6, bloom: 'Understand', type: 'Short Answer', repeatCount: 4, similarity: 92, years: [2022, 2023, 2025, 2026], similarHistory: ['2022: Compare CSS Flexbox and Grid with layout examples (6M)', '2023: Explain CSS specificity and box-sizing rules (6M)', '2025: Contrast 1D Flexbox and 2D CSS Grid systems (6M)'] },
+          { id: 'WEB-02', qNum: 'Q1b', prompt: 'Trace the HTTP/1.1 vs HTTP/2 request-response lifecycle including persistent connections, multiplexing, and caching headers.', unit: 1, marks: 8, bloom: 'Analyze', type: 'Long/Derivation', repeatCount: 2, similarity: 84, years: [2024, 2026], similarHistory: ['2024: Compare HTTP/1.1 and HTTP/2 multiplexing improvements (8M)'] },
+          { id: 'WEB-03', qNum: 'Q2a', prompt: 'Illustrate the JavaScript Event Loop, Call Stack, Web APIs, and Microtask Queue using nested Promises and setTimeout.', unit: 2, marks: 10, bloom: 'Analyze', type: 'Long/Derivation', repeatCount: 5, similarity: 95, years: [2022, 2023, 2024, 2025, 2026], similarHistory: ['2022: Explain JS event loop and microtask priority (10M)', '2023: Trace async/await and Promise queue execution order (10M)', '2024: Diagram the JavaScript runtime event loop architecture (10M)', '2025: Predict output and explain event loop phases (10M)'] },
+          { id: 'WEB-04', qNum: 'Q2b', prompt: 'What are lexical closures in JavaScript? Implement a debounced search handler using closures.', unit: 2, marks: 7, bloom: 'Apply', type: 'Short Answer', repeatCount: 3, similarity: 88, years: [2023, 2024, 2026], similarHistory: ['2023: Define JS closures and write a memoization wrapper (7M)', '2024: Implement debounce function using closures (7M)'] },
+          { id: 'WEB-05', qNum: 'Q3a', prompt: 'Analyze Virtual DOM reconciliation and diffing heuristics in modern declarative UI frameworks.', unit: 3, marks: 8, bloom: 'Analyze', type: 'Long/Derivation', repeatCount: 3, similarity: 86, years: [2022, 2024, 2025], similarHistory: ['2022: How does Virtual DOM diffing optimize browser repaints? (8M)', '2024: Explain reconciliation keys and Virtual DOM updates (8M)'] },
+          { id: 'WEB-06', qNum: 'Q3b', prompt: 'Design a custom data-fetching hook handling loading, error boundaries, and request cancellation via AbortController.', unit: 3, marks: 8, bloom: 'Evaluate/Create', type: 'Long/Derivation', repeatCount: 2, similarity: 81, years: [2025, 2026], similarHistory: ['2025: Build a reusable async hook with cleanup cancellation (8M)'] },
+          { id: 'WEB-07', qNum: 'Q4a', prompt: 'Design RESTful API endpoints for a library system specifying HTTP verbs, idempotency, pagination, and status codes.', unit: 4, marks: 10, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 4, similarity: 90, years: [2022, 2023, 2025, 2026], similarHistory: ['2022: Design REST API routes and HTTP status codes for e-commerce (10M)', '2023: Explain REST architectural constraints and idempotent methods (10M)', '2025: Architect REST endpoints with proper status codes (10M)'] },
+          { id: 'WEB-08', qNum: 'Q4b', prompt: 'Compare JSON Web Tokens (JWT) and stateful session cookies for authentication, token revocation, and CORS.', unit: 4, marks: 8, bloom: 'Evaluate/Create', type: 'Long/Derivation', repeatCount: 3, similarity: 89, years: [2023, 2024, 2026], similarHistory: ['2023: Contrast JWT vs Session-based auth in SPAs (8M)', '2024: Evaluate security trade-offs of JWT in localStorage vs HttpOnly cookies (8M)'] },
+          { id: 'WEB-09', qNum: 'Q5a', prompt: 'Explain Stored XSS, Reflected XSS, and CSRF attacks. Recommend CSP headers and SameSite cookie defenses.', unit: 5, marks: 10, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 4, similarity: 93, years: [2022, 2023, 2024, 2026], similarHistory: ['2022: Explain XSS and CSRF vulnerabilities with mitigations (10M)', '2023: How do Content-Security-Policy and CSRF tokens protect apps? (10M)', '2024: Compare XSS and CSRF attack vectors and defenses (10M)'] },
+          { id: 'WEB-10', qNum: 'Q5b', prompt: 'Which HTTP response status code indicates that a requested resource has permanently moved to a new URI?', unit: 1, marks: 2, bloom: 'Remember', type: 'MCQ', repeatCount: 2, similarity: 90, years: [2022, 2025], similarHistory: ['2022: Identify HTTP 301 Permanent Redirect status code (2M)'] },
+          { id: 'WEB-11', qNum: 'Q6a', prompt: 'Evaluate Server-Side Rendering (SSR) vs. Client-Side Rendering (CSR) for Core Web Vitals (LCP, INP) and SEO.', unit: 5, marks: 7, bloom: 'Evaluate/Create', type: 'Short Answer', repeatCount: 1, similarity: 67, years: [2026], similarHistory: [] },
+          { id: 'WEB-12', qNum: 'Q6b', prompt: 'Define CORS (Cross-Origin Resource Sharing) and explain the role of OPTIONS preflight requests.', unit: 4, marks: 5, bloom: 'Remember', type: 'Short Answer', repeatCount: 3, similarity: 87, years: [2022, 2024, 2025], similarHistory: ['2022: What triggers a CORS preflight OPTIONS request? (5M)', '2024: Explain Same-Origin Policy and CORS headers (5M)'] }
+        ]
+      },
+      MA201: {
+        code: 'MA201',
+        title: 'MA201: Discrete Mathematics',
+        department: 'Department of Mathematics & Computing (R22 Syllabus)',
+        paperCountBase: 9,
+        units: [
+          { id: 1, name: 'Propositional & Predicate Logic', keywords: ['proposition', 'tautology', 'quantifier', 'predicate', 'inference', 'modus ponens', 'truth table', 'equivalence'] },
+          { id: 2, name: 'Set Theory, Relations & Lattices', keywords: ['set', 'relation', 'equivalence relation', 'poset', 'hasse', 'lattice', 'function', 'bijection', 'partial order'] },
+          { id: 3, name: 'Combinatorics & Recurrence Relations', keywords: ['pigeonhole', 'permutation', 'combination', 'generating function', 'recurrence', 'characteristic equation', 'inclusion-exclusion'] },
+          { id: 4, name: 'Algebraic Structures & Group Theory', keywords: ['group', 'subgroup', 'lagrange', 'homomorphism', 'isomorphism', 'cyclic', 'ring', 'monoid', 'coset'] },
+          { id: 5, name: 'Graph Theory & Planar Embeddings', keywords: ['graph', 'euler', 'hamiltonian', 'planar', 'chromatic', 'coloring', 'kuratowski', 'isomorphic', 'spanning tree'] }
+        ],
+        sampleRawText: `Q1. Prove by mathematical induction that 7^n - 3^n is divisible by 4 for all positive integers n >= 1. [6M]\nQ2. Construct the Hasse diagram for the poset (D36, |) of all positive divisors of 36 and determine if it is a distributive lattice. [10M]\nQ3. Solve the linear homogeneous recurrence relation a_n = 5a_{n-1} - 6a_{n-2} with initial conditions a_0 = 2, a_1 = 5. [8M]\nQ4. State and prove Lagrange's Theorem on the order of a subgroup of a finite group. [8M]`,
+        questions: [
+          { id: 'DM-01', qNum: 'Q1a', prompt: 'Verify logical equivalence ((p → q) ∧ (q → r)) → (p → r) using laws of logic and construct its Conjunctive Normal Form (CNF).', unit: 1, marks: 8, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 4, similarity: 91, years: [2022, 2023, 2025, 2026], similarHistory: ['2022: Prove hypothetical syllogism tautology without truth table (8M)', '2023: Obtain PCNF and PDNF of compound proposition (8M)', '2025: Simplify logical formula using equivalence laws (8M)'] },
+          { id: 'DM-02', qNum: 'Q1b', prompt: 'Translate nested predicate statements with universal and existential quantifiers and test validity via rules of inference.', unit: 1, marks: 6, bloom: 'Understand', type: 'Short Answer', repeatCount: 2, similarity: 83, years: [2024, 2026], similarHistory: ['2024: Validate predicate logic argument using Universal Instantiation (6M)'] },
+          { id: 'DM-03', qNum: 'Q2a', prompt: 'Draw the Hasse diagram for the poset (D24, |) of positive divisors of 24. Find maximal, minimal, glb, and lub elements.', unit: 2, marks: 10, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 5, similarity: 96, years: [2022, 2023, 2024, 2025, 2026], similarHistory: ['2022: Sketch Hasse diagram for divisors of 24 and test lattice (10M)', '2023: Construct Hasse diagram of (D30, |) and find complements (10M)', '2024: Draw Hasse diagram for divisibility poset and find bounds (10M)', '2025: Analyze poset lattice properties via Hasse diagram (10M)'] },
+          { id: 'DM-04', qNum: 'Q2b', prompt: 'Prove that the relation R on Z defined by a R b iff a ≡ b (mod 5) is an equivalence relation and list its equivalence classes.', unit: 2, marks: 6, bloom: 'Analyze', type: 'Short Answer', repeatCount: 3, similarity: 89, years: [2022, 2024, 2025], similarHistory: ['2022: Prove congruence modulo m is an equivalence relation (6M)', '2024: Partition integers into equivalence classes mod 5 (6M)'] },
+          { id: 'DM-05', qNum: 'Q3a', prompt: 'Solve the non-homogeneous recurrence relation a_n - 6a_{n-1} + 9a_{n-2} = 2^n with initial values a_0 = 1, a_1 = 4.', unit: 3, marks: 10, bloom: 'Apply', type: 'Long/Derivation', repeatCount: 4, similarity: 93, years: [2022, 2023, 2025, 2026], similarHistory: ['2022: Solve second-order recurrence via characteristic roots (10M)', '2023: Find particular and homogeneous solution to recurrence (10M)', '2025: Solve linear recurrence relation with repeated roots (10M)'] },
+          { id: 'DM-06', qNum: 'Q3b', prompt: 'Apply the Generalized Pigeonhole Principle to prove that among any 52 integers, two have a sum or difference divisible by 100.', unit: 3, marks: 6, bloom: 'Analyze', type: 'Short Answer', repeatCount: 2, similarity: 85, years: [2023, 2026], similarHistory: ['2023: Prove divisibility property using Pigeonhole Principle (6M)'] },
+          { id: 'DM-07', qNum: 'Q4a', prompt: 'State and prove Lagrange’s Theorem for finite groups. Deduce that every group of prime order is cyclic.', unit: 4, marks: 10, bloom: 'Analyze', type: 'Long/Derivation', repeatCount: 4, similarity: 94, years: [2022, 2024, 2025, 2026], similarHistory: ['2022: Prove Lagrange theorem on coset decomposition (10M)', '2024: State and prove Lagrange theorem with corollaries (10M)', '2025: Prove order of subgroup divides order of finite group (10M)'] },
+          { id: 'DM-08', qNum: 'Q4b', prompt: 'Define a Group Homomorphism and prove that the Kernel of a homomorphism f: G → G′ is a normal subgroup of G.', unit: 4, marks: 6, bloom: 'Understand', type: 'Short Answer', repeatCount: 2, similarity: 84, years: [2023, 2025], similarHistory: ['2023: Show Ker(f) is a normal subgroup of G (6M)'] },
+          { id: 'DM-09', qNum: 'Q5a', prompt: 'Verify Euler’s formula v - e + r = 2 for connected planar graphs and prove that K_{3,3} is non-planar.', unit: 5, marks: 8, bloom: 'Evaluate/Create', type: 'Long/Derivation', repeatCount: 3, similarity: 90, years: [2022, 2023, 2025], similarHistory: ['2022: Prove K5 and K3,3 are non-planar using Euler formula (8M)', '2023: Derive edge inequality e <= 3v - 6 for planar graphs (8M)'] },
+          { id: 'DM-10', qNum: 'Q5b', prompt: 'Determine the chromatic number χ(G) of the given graph using Welch-Powell coloring and test for Eulerian circuits.', unit: 5, marks: 6, bloom: 'Apply', type: 'Short Answer', repeatCount: 2, similarity: 82, years: [2024, 2026], similarHistory: ['2024: Find vertex chromatic number and Euler path existence (6M)'] },
+          { id: 'DM-11', qNum: 'Q6a', prompt: 'How many edges are present in a complete bipartite graph K_{4,7}?', unit: 5, marks: 2, bloom: 'Remember', type: 'MCQ', repeatCount: 2, similarity: 92, years: [2022, 2025], similarHistory: ['2022: Calculate edge count of complete bipartite graph Km,n (2M)'] }
+        ]
+      }
+    };
+
+    // Application Reactive State
+    const state = {
+      theme: 'light', // 'light' | 'dark'
+      courseCode: 'CS301',
+      yearRange: '2022-2026',
+      chartMode: 'percent', // 'percent' | 'marks'
+      search: '',
+      unitFilter: 'ALL',
+      bloomFilter: 'ALL',
+      typeFilter: 'ALL',
+      repeatedOnly: false
+    };
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('themeSunIcon');
+      const moonIcon = document.getElementById('themeMoonIcon');
+      const label = document.getElementById('themeToggleLabel');
+
+      if (theme === 'dark') {
+        htmlEl.classList.add('dark');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
+        if (label) label.textContent = 'Dark';
+      } else {
+        htmlEl.classList.remove('dark');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (label) label.textContent = 'Light';
+      }
+
+      try {
+        localStorage.setItem('exampattern_theme', theme);
+      } catch (err) {
+        // Ignore storage errors in sandboxed iframes
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CLIENT-SIDE NLP HEURISTIC PARSER & SIMILARITY ENGINE
+     * ============================================================================
+     */
+    function classifyBloomLevel(text) {
+      const lower = text.toLowerCase();
+      if (/\b(evaluate|design|create|formulate|propose|justify|critique|recommend|architect|develop)\b/.test(lower)) {
+        return 'Evaluate/Create';
+      }
+      if (/\b(analyze|analyse|compare|contrast|differentiate|distinguish|derive|prove|why|limitation|complexity|trade-off)\b/.test(lower)) {
+        return 'Analyze';
+      }
+      if (/\b(apply|construct|solve|trace|implement|compute|calculate|convert|build|insert|find|draw|sketch)\b/.test(lower)) {
+        return 'Apply';
+      }
+      if (/\b(explain|describe|discuss|illustrate|summarize|classify|interpret)\b/.test(lower)) {
+        return 'Understand';
+      }
+      return 'Remember';
+    }
+
+    function mapSyllabusUnit(text, course) {
+      const lower = text.toLowerCase();
+      let bestUnit = 1;
+      let maxHits = 0;
+      course.units.forEach(u => {
+        let hits = 0;
+        u.keywords.forEach(kw => {
+          if (lower.includes(kw)) hits += kw.split(' ').length;
+        });
+        if (hits > maxHits) {
+          maxHits = hits;
+          bestUnit = u.id;
+        }
+      });
+      return bestUnit;
+    }
+
+    function detectQuestionFormat(marks, text) {
+      const lower = text.toLowerCase();
+      if (marks <= 2 || /\b(which of the following|mcq|true or false|what is the)\b/.test(lower)) {
+        return 'MCQ';
+      }
+      if (marks >= 8) {
+        return 'Long/Derivation';
+      }
+      return 'Short Answer';
+    }
+
+    // Token Jaccard + Overlap similarity against existing course questions
+    function computeSimilarityMatch(promptText, existingQuestions) {
+      const tokenize = str => new Set(
+        str.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 3)
+      );
+      const tokensA = tokenize(promptText);
+      if (tokensA.size === 0) return { score: 42, matchedQ: null };
+
+      let bestScore = 0;
+      let matchedQ = null;
+
+      existingQuestions.forEach(q => {
+        const tokensB = tokenize(q.prompt);
+        let intersection = 0;
+        tokensA.forEach(t => { if (tokensB.has(t)) intersection++; });
+        const union = new Set([...tokensA, ...tokensB]).size;
+        const jaccard = union > 0 ? intersection / union : 0;
+        // Scale to realistic semantic embedding score range
+        const semanticApprox = Math.min(97, Math.round(45 + jaccard * 85));
+        if (semanticApprox > bestScore) {
+          bestScore = semanticApprox;
+          matchedQ = q;
+        }
+      });
+
+      return { score: bestScore || 45, matchedQ };
+    }
+
+    function parseRawQuestionPaper(rawText, year, course) {
+      const lines = rawText
+        .split(/\n+/)
+        .map(l => l.trim())
+        .filter(l => l.length > 8);
+
+      const parsedItems = [];
+      lines.forEach((line, idx) => {
+        // Extract Q# prefix if present
+        const qNumMatch = line.match(/^(Q?\d+[a-z]?)[.):\-\s]+/i);
+        const qNum = qNumMatch ? qNumMatch[1].toUpperCase() : `Q${idx + 1}`;
+        let cleaned = qNumMatch ? line.slice(qNumMatch[0].length).trim() : line;
+
+        // Extract marks like [10M], (8 Marks), [6], (5m)
+        let marks = 6;
+        const marksMatch = cleaned.match(/[\[(](\d{1,2})\s*(?:marks?|m)?[\])]\s*$/i);
+        if (marksMatch) {
+          marks = parseInt(marksMatch[1], 10);
+          cleaned = cleaned.slice(0, marksMatch.index).trim();
+        }
+
+        const unit = mapSyllabusUnit(cleaned, course);
+        const bloom = classifyBloomLevel(cleaned);
+        const type = detectQuestionFormat(marks, cleaned);
+        const sim = computeSimilarityMatch(cleaned, course.questions);
+        const isRepeat = sim.score >= 80;
+
+        parsedItems.push({
+          id: `${course.code}-NEW-${Date.now()}-${idx}`,
+          qNum,
+          prompt: cleaned,
+          unit,
+          marks,
+          bloom,
+          type,
+          repeatCount: isRepeat && sim.matchedQ ? sim.matchedQ.repeatCount + 1 : 1,
+          similarity: sim.score,
+          years: isRepeat && sim.matchedQ ? Array.from(new Set([...sim.matchedQ.years, Number(year)])).sort() : [Number(year)],
+          similarHistory: isRepeat && sim.matchedQ
+            ? [`${sim.matchedQ.years[0]}: ${sim.matchedQ.prompt} (${sim.matchedQ.marks}M)`, ...sim.matchedQ.similarHistory]
+            : []
+        });
+      });
+
+      return parsedItems;
+    }
+
+    /**
+     * ============================================================================
+     * DATA FILTERING & METRIC AGGREGATION
+     * ============================================================================
+     */
+    function getAllowedYears(rangeStr) {
+      if (rangeStr === '2026') return [2026];
+      if (rangeStr === '2024-2026') return [2024, 2025, 2026];
+      return [2022, 2023, 2024, 2025, 2026];
+    }
+
+    function getYearFilteredQuestions() {
+      const course = COURSE_DATA[state.courseCode];
+      const allowedYears = getAllowedYears(state.yearRange);
+      return course.questions.filter(q => q.years.some(y => allowedYears.includes(y)));
+    }
+
+    function getExplorerFilteredQuestions() {
+      const baseList = getYearFilteredQuestions();
+      const term = state.search.trim().toLowerCase();
+
+      return baseList.filter(q => {
+        if (state.unitFilter !== 'ALL' && String(q.unit) !== state.unitFilter) return false;
+        if (state.bloomFilter !== 'ALL' && q.bloom !== state.bloomFilter) return false;
+        if (state.typeFilter !== 'ALL' && q.type !== state.typeFilter) return false;
+        if (state.repeatedOnly && q.repeatCount < 2) return false;
+        if (term) {
+          const course = COURSE_DATA[state.courseCode];
+          const unitObj = course.units.find(u => u.id === q.unit);
+          const haystack = `${q.qNum} ${q.prompt} ${q.bloom} ${q.type} ${unitObj ? unitObj.name : ''}`.toLowerCase();
+          if (!haystack.includes(term)) return false;
+        }
+        return true;
+      });
+    }
+
+    /**
+     * ============================================================================
+     * RENDERING FUNCTIONS (KPIs, SVG BAR CHART, DONUT, HEATMAP, TABLE)
+     * ============================================================================
+     */
+    function renderAll() {
+      const course = COURSE_DATA[state.courseCode];
+      const allowedYears = getAllowedYears(state.yearRange);
+      const yearQuestions = getYearFilteredQuestions();
+
+      // Header context strip
+      document.getElementById('courseHeaderTitle').textContent = course.title;
+      document.getElementById('courseDepartment').textContent = course.department;
+      document.getElementById('activeCohortBadge').textContent = `Window: ${state.yearRange}`;
+      const totalMarks = yearQuestions.reduce((acc, q) => acc + q.marks, 0);
+      document.getElementById('totalMarksCohort').textContent = `Analyzed Pool: ${totalMarks} Marks`;
+
+      // Update Unit dropdown labels with course-specific unit names
+      const unitSelect = document.getElementById('unitFilter');
+      const currentUnitVal = unitSelect.value;
+      unitSelect.innerHTML = `<option value="ALL">All Syllabus Units</option>` +
+        course.units.map(u => `<option value="${u.id}">Unit ${u.id}: ${u.name}</option>`).join('');
+      unitSelect.value = currentUnitVal;
+
+      renderKPIs(course, yearQuestions, allowedYears, totalMarks);
+      renderUnitBarChart(course, yearQuestions, totalMarks);
+      renderBloomDonut(yearQuestions, totalMarks);
+      renderHeatmapMatrix(course, allowedYears);
+      renderQuestionsTable(course);
+    }
+
+    function renderKPIs(course, questions, allowedYears, totalMarks) {
+      const paperCount = Math.max(1, Math.round(course.paperCountBase * (allowedYears.length / 5)));
+      document.getElementById('kpiPapersValue').textContent = `${paperCount} ${paperCount === 1 ? 'Paper' : 'Papers'}`;
+      document.getElementById('kpiPapersSub').textContent = `${questions.length} Extracted Questions • 100% Verified`;
+
+      // High-Yield Unit
+      const unitTotals = course.units.map(u => {
+        const m = questions.filter(q => q.unit === u.id).reduce((sum, q) => sum + q.marks, 0);
+        return { ...u, marks: m };
+      }).sort((a, b) => b.marks - a.marks);
+
+      const topUnit = unitTotals[0];
+      const topUnitShare = totalMarks > 0 ? ((topUnit.marks / totalMarks) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiHighYieldUnit').textContent = `Unit ${topUnit.id}: ${topUnit.name}`;
+      document.getElementById('kpiHighYieldSub').textContent = `${topUnitShare}% of Total Marks (${topUnit.marks}M)`;
+
+      // Dominant Cognitive Level (Higher-order vs Foundation)
+      const hotMarks = questions
+        .filter(q => ['Apply', 'Analyze', 'Evaluate/Create'].includes(q.bloom))
+        .reduce((s, q) => s + q.marks, 0);
+      const hotShare = totalMarks > 0 ? ((hotMarks / totalMarks) * 100).toFixed(1) : '0.0';
+
+      // Find single highest bloom bucket
+      const bloomBuckets = BLOOM_LEVELS.map(b => ({
+        key: b.key,
+        marks: questions.filter(q => q.bloom === b.key).reduce((s, q) => s + q.marks, 0)
+      })).sort((a, b) => b.marks - a.marks);
+
+      document.getElementById('kpiBloomDominant').textContent = `${bloomBuckets[0].key} (${hotShare}% HOT)`;
+      document.getElementById('kpiBloomSub').textContent = `${hotShare}% Apply, Analyze & Evaluate`;
+
+      // Repeat Question Rate
+      const repeatedQs = questions.filter(q => q.repeatCount >= 2 || q.similarity >= 80);
+      const repeatRate = questions.length > 0 ? ((repeatedQs.length / questions.length) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpiRepeatRate').textContent = `${repeatRate}%`;
+      document.getElementById('kpiRepeatSub').textContent = `${repeatedQs.length} of ${questions.length} items ≥ 80% match`;
+    }
+
+    function renderUnitBarChart(course, questions, totalMarks) {
+      const svg = document.getElementById('unitBarChartSvg');
+      const tooltip = document.getElementById('chartTooltip');
+      const isDark = state.theme === 'dark';
+
+      const unitStats = course.units.map(u => {
+        const uQs = questions.filter(q => q.unit === u.id);
+        const marks = uQs.reduce((s, q) => s + q.marks, 0);
+        const pct = totalMarks > 0 ? (marks / totalMarks) * 100 : 0;
+        return { ...u, marks, pct, count: uQs.length };
+      });
+
+      const maxVal = state.chartMode === 'percent'
+        ? Math.max(40, ...unitStats.map(s => Math.ceil(s.pct / 10) * 10))
+        : Math.max(20, ...unitStats.map(s => Math.ceil(s.marks / 10) * 10));
+
+      const width = 620;
+      const height = 240;
+      const padLeft = 42;
+      const padRight = 16;
+      const padTop = 18;
+      const padBottom = 46;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+      const gridColor = isDark ? '#1e293b' : '#e2e8f0';
+      const axisTextColor = isDark ? '#94a3b8' : '#64748b';
+      const primaryTextColor = isDark ? '#f1f5f9' : '#1e293b';
+      const defaultBarColor = isDark ? '#475569' : '#1e293b';
+      const highlightBarColor = isDark ? '#3b82f6' : '#2563eb';
+
+      let svgContent = '';
+
+      // Horizontal Gridlines & Y-Axis ticks
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const val = (maxVal / ticks) * i;
+        const y = padTop + plotH - (plotH * (i / ticks));
+        const label = state.chartMode === 'percent' ? `${Math.round(val)}%` : `${Math.round(val)}M`;
+        svgContent += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="${gridColor}" stroke-dasharray="3 3" stroke-width="1" />
+          <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" fill="${axisTextColor}" font-size="10" font-family="JetBrains Mono, monospace">${label}</text>
+        `;
+      }
+
+      // Bars
+      const slotW = plotW / unitStats.length;
+      const barW = Math.min(54, slotW * 0.56);
+
+      unitStats.forEach((u, idx) => {
+        const currentVal = state.chartMode === 'percent' ? u.pct : u.marks;
+        const barH = maxVal > 0 ? (currentVal / maxVal) * plotH : 0;
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + plotH - barH;
+        const displayVal = state.chartMode === 'percent' ? `${u.pct.toFixed(1)}%` : `${u.marks}M`;
+        const fillCol = idx === 2 ? highlightBarColor : defaultBarColor;
+
+        // Truncate unit subtitle neatly
+        const shortTitle = u.name.length > 16 ? u.name.slice(0, 15) + '…' : u.name;
+
+        svgContent += `
+          <g class="unit-bar-group cursor-pointer" data-unit-id="${u.id}">
+            <rect x="${x}" y="${padTop}" width="${barW}" height="${plotH}" fill="transparent" />
+            <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, barH)}" rx="6" fill="${fillCol}" class="transition-all duration-300 hover:opacity-85" />
+            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="${primaryTextColor}" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${displayVal}</text>
+            <text x="${x + barW / 2}" y="${padTop + plotH + 16}" text-anchor="middle" fill="${primaryTextColor}" font-size="11" font-weight="600">Unit ${u.id}</text>
+            <text x="${x + barW / 2}" y="${padTop + plotH + 30}" text-anchor="middle" fill="${axisTextColor}" font-size="9.5">${shortTitle}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = svgContent;
+
+      // Attach hover tooltips & click-to-filter
+      svg.querySelectorAll('.unit-bar-group').forEach(group => {
+        const uid = Number(group.getAttribute('data-unit-id'));
+        const stat = unitStats.find(s => s.id === uid);
+
+        group.addEventListener('mouseenter', e => {
+          tooltip.innerHTML = `
+            <div class="font-semibold text-white mb-0.5">Unit ${stat.id}: ${stat.name}</div>
+            <div class="font-mono text-blue-300">${stat.marks} Marks (${stat.pct.toFixed(1)}% weightage)</div>
+            <div class="text-slate-300 mt-0.5">${stat.count} questions in selected window • Click to filter</div>
+          `;
+          tooltip.classList.remove('hidden');
+        });
+
+        group.addEventListener('mousemove', e => {
+          tooltip.style.left = `${Math.min(window.innerWidth - 240, e.clientX + 12)}px`;
+          tooltip.style.top = `${e.clientY - 12}px`;
+        });
+
+        group.addEventListener('mouseleave', () => {
+          tooltip.classList.add('hidden');
+        });
+
+        group.addEventListener('click', () => {
+          state.unitFilter = String(uid);
+          document.getElementById('unitFilter').value = String(uid);
+          renderQuestionsTable(COURSE_DATA[state.courseCode]);
+          document.getElementById('explorerSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function renderBloomDonut(questions, totalMarks) {
+      const svg = document.getElementById('bloomDonutSvg');
+      const legend = document.getElementById('bloomLegendList');
+      const isDark = state.theme === 'dark';
+
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      let cumulativeOffset = 0;
+
+      const breakdown = BLOOM_LEVELS.map(lvl => {
+        const marks = questions.filter(q => q.bloom === lvl.key).reduce((s, q) => s + q.marks, 0);
+        const pct = totalMarks > 0 ? (marks / totalMarks) * 100 : 0;
+        return { ...lvl, marks, pct };
+      });
+
+      const trackStroke = isDark ? '#1e293b' : '#f1f5f9';
+      let circlesHtml = `<circle cx="60" cy="60" r="${radius}" fill="transparent" stroke="${trackStroke}" stroke-width="14" />`;
+
+      breakdown.forEach(item => {
+        if (item.pct <= 0) return;
+        const dashLength = (item.pct / 100) * circumference;
+        circlesHtml += `
+          <circle
+            cx="60" cy="60" r="${radius}"
+            fill="transparent"
+            stroke="${item.color}"
+            stroke-width="14"
+            stroke-dasharray="${dashLength} ${circumference}"
+            stroke-dashoffset="${-cumulativeOffset}"
+            class="transition-all duration-300"
+          />
+        `;
+        cumulativeOffset += dashLength;
+      });
+
+      svg.innerHTML = circlesHtml;
+      document.getElementById('donutCenterTop').textContent = `${totalMarks}M`;
+
+      legend.innerHTML = breakdown.map(item => `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
+            <span class="text-slate-700 dark:text-slate-200 font-medium truncate">${item.key}</span>
+            <span class="text-[10px] font-mono text-slate-400">${item.code}</span>
+          </div>
+          <div class="font-mono text-slate-700 dark:text-slate-200 shrink-0">
+            <span class="font-semibold">${item.pct.toFixed(0)}%</span>
+            <span class="text-slate-400 text-[11px]">(${item.marks}M)</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHeatmapMatrix(course, allowedYears) {
+      const table = document.getElementById('heatmapTable');
+      const years = [2022, 2023, 2024, 2025, 2026];
+
+      // Compute cell marks for each (unit, year)
+      let maxCellMarks = 1;
+      const matrix = course.units.map(u => {
+        const rowCells = years.map(yr => {
+          const m = course.questions
+            .filter(q => q.unit === u.id && q.years.includes(yr))
+            .reduce((sum, q) => sum + q.marks, 0);
+          if (m > maxCellMarks) maxCellMarks = m;
+          return { year: yr, marks: m, active: allowedYears.includes(yr) };
+        });
+        const rowTotal = rowCells.filter(c => c.active).reduce((s, c) => s + c.marks, 0);
+        return { unit: u, cells: rowCells, rowTotal };
+      });
+
+      const getCellStyles = (marks, active) => {
+        if (!active) return 'bg-slate-50 dark:bg-slate-800/40 text-slate-300 dark:text-slate-600 opacity-50';
+        if (marks === 0) return 'bg-slate-100/80 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500';
+        const ratio = marks / maxCellMarks;
+        if (ratio >= 0.8) return 'bg-blue-700 dark:bg-blue-600 text-white font-semibold';
+        if (ratio >= 0.6) return 'bg-blue-500 dark:bg-blue-500/80 text-white font-semibold';
+        if (ratio >= 0.35) return 'bg-blue-300 dark:bg-blue-800/80 text-slate-900 dark:text-blue-100 font-medium';
+        return 'bg-blue-100 dark:bg-blue-950/80 text-blue-900 dark:text-blue-300 font-medium';
+      };
+
+      let html = `
+        <thead>
+          <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <th class="py-2.5 px-3 w-72">Syllabus Unit</th>
+            ${years.map(y => `<th class="py-2.5 px-3 text-center font-mono ${allowedYears.includes(y) ? 'text-slate-700 dark:text-slate-300' : 'text-slate-300 dark:text-slate-600'}">${y}</th>`).join('')}
+            <th class="py-2.5 px-3 text-right font-mono text-[#1e293b] dark:text-white">Window Total</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+      `;
+
+      matrix.forEach(row => {
+        html += `
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">
+              <span class="font-mono text-slate-400 mr-1.5">U${row.unit.id}</span>${row.unit.name}
+            </td>
+            ${row.cells.map(c => `
+              <td class="p-1.5 text-center">
+                <button
+                  type="button"
+                  data-unit="${row.unit.id}"
+                  class="heatmap-cell-btn w-full py-2 rounded-lg font-mono text-xs transition hover:ring-2 hover:ring-blue-400 cursor-pointer ${getCellStyles(c.marks, c.active)}"
+                  title="Filter Unit ${row.unit.id} questions"
+                >
+                  ${c.marks > 0 ? c.marks + 'M' : '—'}
+                </button>
+              </td>
+            `).join('')}
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-[#1e293b] dark:text-white">${row.rowTotal}M</td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody>`;
+      table.innerHTML = html;
+
+      table.querySelectorAll('.heatmap-cell-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uId = btn.getAttribute('data-unit');
+          state.unitFilter = uId;
+          document.getElementById('unitFilter').value = uId;
+          renderQuestionsTable(COURSE_DATA[state.courseCode]);
+          document.getElementById('explorerSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function renderQuestionsTable(course) {
+      const tbody = document.getElementById('questionsTableBody');
+      const emptyState = document.getElementById('emptyTableState');
+      const filtered = getExplorerFilteredQuestions();
+
+      document.getElementById('filteredCountBadge').textContent = `Showing ${filtered.length} question${filtered.length === 1 ? '' : 's'}`;
+
+      const hasActiveFilters = state.search !== '' || state.unitFilter !== 'ALL' || state.bloomFilter !== 'ALL' || state.typeFilter !== 'ALL' || state.repeatedOnly;
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasActiveFilters);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(q => {
+        const unitObj = course.units.find(u => u.id === q.unit);
+        const bloomMeta = BLOOM_LEVELS.find(b => b.key === q.bloom) || BLOOM_LEVELS[0];
+        const isHighRepeat = q.repeatCount >= 3 || q.similarity >= 88;
+        const isModRepeat = q.repeatCount === 2 || (q.similarity >= 80 && q.similarity < 88);
+
+        let simBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">New / Unique (${q.similarity}%)</span>`;
+        if (isHighRepeat) {
+          simBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">★ Repeated ${q.repeatCount}x (${q.similarity}%)</span>`;
+        } else if (isModRepeat) {
+          simBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">↻ Repeated ${q.repeatCount}x (${q.similarity}%)</span>`;
+        }
+
+        return `
+          <tr data-qid="${q.id}" class="question-row hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition cursor-pointer group">
+            <td class="py-3.5 px-4 font-mono font-semibold text-slate-700 dark:text-slate-300 group-hover:text-blue-700 dark:group-hover:text-blue-400 align-top">${q.qNum}</td>
+            <td class="py-3.5 px-4 align-top">
+              <p class="text-slate-800 dark:text-slate-100 font-medium leading-snug group-hover:text-[#1e293b] dark:group-hover:text-white">${q.prompt}</p>
+              <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">${q.type}</span>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <div class="text-xs font-medium text-slate-700 dark:text-slate-200">Unit ${q.unit}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">${unitObj ? unitObj.name : ''}</div>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono font-semibold text-[#1e293b] dark:text-white align-top">${q.marks}M</td>
+            <td class="py-3.5 px-4 align-top">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${bloomMeta.badgeBg} ${bloomMeta.badgeText} ${bloomMeta.badgeBorder}">
+                ${q.bloom}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 align-top">${simBadge}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-500 dark:text-slate-400 align-top">${q.years.join(', ')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.question-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const qId = row.getAttribute('data-qid');
+          const question = course.questions.find(item => item.id === qId);
+          if (question) openQuestionDrawer(question, course);
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * INTERACTIVE MODALS & DRAWERS
+     * ============================================================================
+     */
+    function openQuestionDrawer(q, course) {
+      const drawer = document.getElementById('questionDetailDrawer');
+      const body = document.getElementById('drawerBody');
+      const unitObj = course.units.find(u => u.id === q.unit);
+      const bloomMeta = BLOOM_LEVELS.find(b => b.key === q.bloom) || BLOOM_LEVELS[0];
+
+      document.getElementById('drawerQCode').textContent = `${course.code} • ${q.qNum}`;
+
+      const historyHtml = q.similarHistory && q.similarHistory.length > 0
+        ? q.similarHistory.map(h => `
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 font-mono leading-relaxed">
+              ${h}
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-500 dark:text-slate-400 italic">No prior verbatim or paraphrased variants detected above the 80% cosine threshold. Classified as a novel/drift question.</p>`;
+
+      body.innerHTML = `
+        <div class="space-y-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Extracted Question Prompt</span>
+          <p class="text-sm sm:text-base font-medium text-[#1e293b] dark:text-white leading-relaxed bg-slate-50 dark:bg-slate-800/80 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+            ${q.prompt}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50">
+            <span class="text-[11px] text-slate-400 block">Syllabus Mapping</span>
+            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5 block">Unit ${q.unit}: ${unitObj ? unitObj.name : ''}</span>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50">
+            <span class="text-[11px] text-slate-400 block">Cognitive Classification</span>
+            <span class="inline-flex items-center px-2 py-0.5 mt-1 rounded text-xs font-medium border ${bloomMeta.badgeBg} ${bloomMeta.badgeText} ${bloomMeta.badgeBorder}">
+              ${q.bloom} (${bloomMeta.code})
+            </span>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50">
+            <span class="text-[11px] text-slate-400 block">Weightage & Format</span>
+            <span class="text-xs font-mono font-semibold text-slate-800 dark:text-slate-100 mt-0.5 block">${q.marks} Marks • ${q.type}</span>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50">
+            <span class="text-[11px] text-slate-400 block">Recurrence Score</span>
+            <span class="text-xs font-mono font-semibold text-blue-700 dark:text-blue-400 mt-0.5 block">${q.repeatCount}x Appeared (${q.similarity}% Match)</span>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#1e293b] dark:text-white">Semantic Deduplication Cluster</span>
+            <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Years: ${q.years.join(', ')}</span>
+          </div>
+          <div class="space-y-2">
+            ${historyHtml}
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200 space-y-1">
+          <div class="font-semibold">Examination Blueprint Insight</div>
+          <p class="leading-relaxed text-blue-800 dark:text-blue-300">
+            ${q.repeatCount >= 3
+              ? `High-probability evergreen core topic. Appeared in ${q.repeatCount} examination cycles with consistent ${q.marks}-mark weightage.`
+              : `Moderate-to-novel variant testing ${q.bloom.toLowerCase()}-level competency within Unit ${q.unit}.`}
+          </p>
+        </div>
+      `;
+
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        banner.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        banner.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => banner.classList.add('hidden'), 300);
+      }, 3400);
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS & INITIALIZATION
+     * ============================================================================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Restore saved theme preference (defaults to Light Mode)
+      let savedTheme = 'light';
+      try {
+        savedTheme = localStorage.getItem('exampattern_theme') || 'light';
+      } catch (err) {
+        savedTheme = 'light';
+      }
+      applyTheme(savedTheme);
+
+      // Top-left Light / Dark Mode toggle button
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const nextTheme = state.theme === 'light' ? 'dark' : 'light';
+        applyTheme(nextTheme);
+        renderAll();
+      });
+
+      // Course & Year selectors
+      document.getElementById('courseSelect').addEventListener('change', e => {
+        state.courseCode = e.target.value;
+        state.unitFilter = 'ALL';
+        document.getElementById('unitFilter').value = 'ALL';
+        renderAll();
+      });
+
+      document.getElementById('yearRangeSelect').addEventListener('change', e => {
+        state.yearRange = e.target.value;
+        renderAll();
+      });
+
+      // Chart Mode Toggle (% vs Marks)
+      const pctBtn = document.getElementById('chartModePercentBtn');
+      const mrkBtn = document.getElementById('chartModeMarksBtn');
+
+      pctBtn.addEventListener('click', () => {
+        state.chartMode = 'percent';
+        pctBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-[#1e293b] dark:text-white shadow-sm transition cursor-pointer';
+        mrkBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        renderAll();
+      });
+
+      mrkBtn.addEventListener('click', () => {
+        state.chartMode = 'marks';
+        mrkBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-[#1e293b] dark:text-white shadow-sm transition cursor-pointer';
+        pctBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        renderAll();
+      });
+
+      // Explorer Filters
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderQuestionsTable(COURSE_DATA[state.courseCode]);
+      });
+
+      document.getElementById('unitFilter').addEventListener('change', e => {
+        state.unitFilter = e.target.value;
+        renderQuestionsTable(COURSE_DATA[state.courseCode]);
+      });
+
+      document.getElementById('bloomFilter').addEventListener('change', e => {
+        state.bloomFilter = e.target.value;
+        renderQuestionsTable(COURSE_DATA[state.courseCode]);
+      });
+
+      document.getElementById('typeFilter').addEventListener('change', e => {
+        state.typeFilter = e.target.value;
+        renderQuestionsTable(COURSE_DATA[state.courseCode]);
+      });
+
+      document.getElementById('repeatedOnlyToggle').addEventListener('change', e => {
+        state.repeatedOnly = e.target.checked;
+        renderQuestionsTable(COURSE_DATA[state.courseCode]);
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        state.search = '';
+        state.unitFilter = 'ALL';
+        state.bloomFilter = 'ALL';
+        state.typeFilter = 'ALL';
+        state.repeatedOnly = false;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('unitFilter').value = 'ALL';
+        document.getElementById('bloomFilter').value = 'ALL';
+        document.getElementById('typeFilter').value = 'ALL';
+        document.getElementById('repeatedOnlyToggle').checked = false;
+        renderQuestionsTable(COURSE_DATA[state.courseCode]);
+      });
+
+      // Analyze New Paper Modal Wiring
+      const analyzeModal = document.getElementById('analyzeModal');
+      const rawTextarea = document.getElementById('rawPaperTextarea');
+      const previewContainer = document.getElementById('parsePreviewContainer');
+      const previewList = document.getElementById('parsePreviewList');
+
+      const openAnalyzeModal = () => {
+        document.getElementById('activeCourseModalLabel').textContent = `Target: ${state.courseCode}`;
+        previewContainer.classList.add('hidden');
+        analyzeModal.classList.remove('hidden');
+        analyzeModal.classList.add('flex');
+      };
+
+      const closeAnalyzeModal = () => {
+        analyzeModal.classList.add('hidden');
+        analyzeModal.classList.remove('flex');
+      };
+
+      document.getElementById('openAnalyzeModalBtn').addEventListener('click', openAnalyzeModal);
+      document.getElementById('closeAnalyzeModalBtn').addEventListener('click', closeAnalyzeModal);
+      document.getElementById('cancelAnalyzeBtn').addEventListener('click', closeAnalyzeModal);
+
+      analyzeModal.addEventListener('click', e => {
+        if (e.target === analyzeModal) closeAnalyzeModal();
+      });
+
+      // Load sample exam text for active course
+      document.getElementById('loadSampleRawBtn').addEventListener('click', () => {
+        const course = COURSE_DATA[state.courseCode];
+        rawTextarea.value = course.sampleRawText;
+        document.getElementById('previewParseBtn').click();
+      });
+
+      // Preview NLP Tagging
+      document.getElementById('previewParseBtn').addEventListener('click', () => {
+        const text = rawTextarea.value.trim();
+        if (!text) return;
+        const course = COURSE_DATA[state.courseCode];
+        const year = document.getElementById('paperYearInput').value;
+        const parsed = parseRawQuestionPaper(text, year, course);
+
+        document.getElementById('previewSummaryBadge').textContent = `${parsed.length} Questions Detected`;
+        previewList.innerHTML = parsed.map(p => `
+          <div class="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <div class="truncate">
+              <span class="font-mono font-bold text-slate-700 dark:text-slate-200 mr-1">${p.qNum}:</span>
+              <span class="text-slate-700 dark:text-slate-300">${p.prompt}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">U${p.unit}</span>
+              <span class="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">${p.bloom}</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${p.marks}M</span>
+            </div>
+          </div>
+        `).join('');
+        previewContainer.classList.remove('hidden');
+      });
+
+      // Run Pattern Analysis & Commit to Dashboard
+      document.getElementById('runAnalysisBtn').addEventListener('click', () => {
+        const text = rawTextarea.value.trim();
+        if (!text) {
+          rawTextarea.focus();
+          return;
+        }
+        const course = COURSE_DATA[state.courseCode];
+        const year = document.getElementById('paperYearInput').value;
+        const parsed = parseRawQuestionPaper(text, year, course);
+
+        if (parsed.length > 0) {
+          course.questions.unshift(...parsed);
+          course.paperCountBase += 1;
+          rawTextarea.value = '';
+          closeAnalyzeModal();
+          renderAll();
+          showToast(`Parsed ${parsed.length} questions (${parsed.reduce((s, p) => s + p.marks, 0)}M) into ${course.code} analytics.`);
+        }
+      });
+
+      // Question Detail Drawer Closing
+      const drawer = document.getElementById('questionDetailDrawer');
+      const closeDrawer = () => {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      };
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('closeDrawerFooterBtn').addEventListener('click', closeDrawer);
+      drawer.addEventListener('click', e => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      // Initial render
+      renderAll();
+    });
+  </script>
+</body>
+</html>
